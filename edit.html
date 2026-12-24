@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>עדכון התהילים</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Suez+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1730);--ink:light-dark(#10264d,#eaf1ff);--soft:light-dark(#f3e8cf,#18294d);--blue:light-dark(#1a57b5,#123a80);--act:light-dark(#c42f3a,#ff9d9a);--on:light-dark(#fff,#3a0a0e)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Heebo,Arial,sans-serif}
+h1,h2{font-family:"Suez One",serif;font-weight:400;line-height:1.15;margin:0}h1{font-size:40px}h2{font-size:25px;margin-top:30px}p{margin:8px 0 0}
+header{background:var(--blue);color:#fff;padding:28px max(5vw,18px)}main{max-width:760px;margin:auto;padding:24px 18px 60px}
+textarea{width:100%;height:240px;margin-top:10px;padding:14px;font:16px/1.5 Heebo,Arial,sans-serif;color:inherit;background:var(--bg);border:2px solid var(--blue);border-radius:12px}
+button{min-height:48px;padding:10px 22px;border:0;border-radius:10px;font:500 17px Heebo,Arial,sans-serif;background:var(--act);color:var(--on);cursor:pointer;margin:14px 0 0 8px}button.alt{background:var(--soft);color:var(--ink)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}[hidden]{display:none!important}
+ul{list-style:none;margin:10px 0 0;padding:0}li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--soft)}.warn{background:var(--soft);padding:12px 16px;border-radius:12px;margin-top:16px}.warn li{border:0;padding:3px 0}
+label{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:14px}input{width:22px;height:22px}#msg{font-weight:700;min-height:1.5em}
+</style></head><body>
+<header><h1>עדכון התהילים</h1><p>מדביקים את ההודעה מהוואטסאפ, בודקים ומפרסמים.</p></header>
+<main><label for="t" style="display:block;font-weight:700;margin:0">ההודעה</label><textarea id="t" placeholder="הדביקו כאן את כל ההודעה"></textarea>
+<div id="out" hidden><div class="warn" id="warn" hidden><strong>כדאי לבדוק</strong><ul id="wl"></ul></div>
+<h2 id="ph"></h2><ul id="pl"></ul><h2>לעילוי נשמת</h2><ul id="dl"></ul><h2>לרפואה שלמה</h2><ul id="il"></ul>
+<label><input type="checkbox" id="wk" checked>שבוע חדש, לאפס לכולם את סימוני הקריאה</label></div>
+<button id="go" disabled>לפרסם באתר</button><button id="cp" class="alt" hidden>להעתיק הודעה עם הקישורים</button><button id="bye" class="alt" hidden>להתנתק</button><p id="msg" role="status"></p></main>
+<script src="parse.js"></script>
+<script src="/__/firebase/10.12.2/firebase-app-compat.js"></script><script src="/__/firebase/10.12.2/firebase-auth-compat.js"></script><script src="/__/firebase/10.12.2/firebase-firestore-compat.js"></script><script src="/__/firebase/init.js"></script>
+<script>{
+const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t;let R=null;
+const rows=(id,a)=>$(id).replaceChildren(...a.map(c=>{const l=document.createElement('li');for(const t of c.filter(Boolean)){const s=document.createElement('span');s.textContent=t;l.append(s)}return l}));
+const G=n=>{const o=['','א','ב','ג','ד','ה','ו','ז','ח','ט'],t=['','י','כ','ל','מ','נ','ס','ע','פ','צ'];let s=n>=100?'ק':'';n%=100;s+=n===15?'טו':n===16?'טז':t[n/10|0]+o[n%10];return s.length>1?s.slice(0,-1)+'״'+s.slice(-1):s+'׳'};
+const rg=p=>p.a===p.b?'פרק '+G(p.a):`${G(p.a)} עד ${G(p.b)}`;
+const show=()=>{try{localStorage.setItem('teh-draft',$('t').value)}catch{}const v=$('t').value.trim();R=v?parseTehilim(v):null;const d=R?.data;$('out').hidden=!R;$('go').disabled=!d?.people.length;$('cp').hidden=true;say(R&&!d.people.length?'לא מצאתי בהודעה שמות עם פרקים.':'');if(!R)return;
+ const w=[...R.warn,...R.odd.map(x=>'לא הבנתי את השורה: '+x)];if(!d.hero.n)w.push('לא נמצאה הקדשה לראש הדף. תישאר זו שמופיעה עכשיו באתר.');$('warn').hidden=!w.length;rows('wl',w.map(x=>[x]));
+ $('ph').textContent=d.people.length+' משתתפים';rows('pl',d.people.map(p=>[p.n,(p.d?p.d+', ':'')+rg(p)]));rows('dl',d.ded.map(x=>[x.n,x.r]));rows('il',d.ill.map(x=>[x.n]))};
+$('t').oninput=show;try{$('t').value=localStorage.getItem('teh-draft')||''}catch{}show();
+$('go').onclick=async()=>{$('go').disabled=true;say('מפרסם…');try{
+ const A=firebase.auth(),ref=firebase.firestore().doc('site/current');
+ if(!A.currentUser)await A.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+ const was=await ref.get(),old=was.exists?JSON.parse(was.data().json):{},d=R.data;
+ if(!d.hero.n&&old.hero)d.hero=old.hero;d.week=$('wk').checked||!old.week?Date.now():old.week;
+ await ref.set({json:JSON.stringify(d)});say('האתר עודכן. כל מי שיפתח או ירענן יראה את הרשימה החדשה.');$('cp').hidden=false
+}catch(e){say(e.code==='permission-denied'?'לחשבון הזה אין הרשאה לעדכן את האתר. התנתקו והיכנסו עם החשבון של מנהל האתר.':/popup/.test(e.code||'')?'חלון הכניסה נסגר או נחסם. פתחו את הדף בכרום או בספארי ונסו שוב.':'העדכון לא נשמר. בדקו את החיבור ונסו שוב.')}
+ $('go').disabled=false};
+$('cp').onclick=async()=>{const t='תהילים לשבת, כל אחד והקישור שלו:\n\n'+R.data.people.map(p=>`${p.n}, ${rg(p)}\n${location.origin}/#${encodeURIComponent(p.id)}`).join('\n\n');try{await navigator.clipboard.writeText(t);say('ההודעה הועתקה, אפשר להדביק בקבוצה.')}catch{say('ההעתקה נחסמה בדפדפן.')}};
+if(self.firebase){firebase.auth().onAuthStateChanged(u=>$('bye').hidden=!u);$('bye').onclick=()=>firebase.auth().signOut().then(()=>say('התנתקת.'))}
+}</script></body></html>
