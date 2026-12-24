@@ -96,8 +96,9 @@ const use=d=>{ // the list that was last sent from the edit page
  $('ded').innerHTML=(d.ded||[]).map(li).join('');$('ill').innerHTML=(d.ill||[]).map(li).join('');
  if(d.week!==get('teh-week',null)){done={};put('teh-done',done);put('teh-week',d.week)}
 };
-const old=get('teh-list',null);use(old);
+use(get('teh-list',null));
 addEventListener('hashchange',route);route();
-fetch('https://firestore.googleapis.com/v1/projects/tehilim-shabat/databases/(default)/documents/site/current',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const t=j?.fields?.json?.stringValue;if(t&&t!==JSON.stringify(old)){const d=JSON.parse(t);put('teh-list',d);use(d);route()}}).catch(()=>{});
+const sync=()=>{fetch('https://firestore.googleapis.com/v1/projects/tehilim-shabat/databases/(default)/documents/site/current',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const t=j?.fields?.json?.stringValue;if(t&&t!==JSON.stringify(get('teh-list',null))){const d=JSON.parse(t);put('teh-list',d);use(d);route()}}).catch(()=>{});};sync();
+addEventListener('pageshow',e=>e.persisted&&sync());document.addEventListener('visibilitychange',()=>document.hidden||sync());
 fetch('psalms.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>P=j).catch(()=>bad=true).finally(()=>g&&draw());
 }</script></body></html>
