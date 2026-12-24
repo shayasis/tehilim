@@ -9,15 +9,15 @@ const IDS={'פאני':'fani','רחלי':'racheli','נדבי':'nadavi','שיקה'
 const REL=/^(סבתא רבתא|סבא רבא|סבתא|סבא|דודה|דוד|מור אבי|מרת אימי|מרת אמי|אבא|אמא|אבי|אימי|אמי|אחי|אחותי|בעלי|אשתי|חמי|חמותי|גיסי|גיסתי)\s*[-–]?\s*(?!בן |בת )(.+)$/;
 const N=`(\\d{1,3}|[א-ת]{1,3}(?:"[א-ת]|')?)`;
 const clean=l=>l.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufe0f\u200d]/g,'').replace(/[״“”„]|''/g,'"').replace(/[׳’‘`´]/g,"'").replace(/[*_~]/g,'').replace(/\p{Extended_Pictographic}|[\u{1f3fb}-\u{1f3ff}]/gu,'').replace(/[–—]/g,'-').replace(/\s+/g,' ').trim();
-const name=s=>s.replace(/\./g,' ').replace(/\s+מ?פרקים?\s*$/,'').replace(/[-:,]+\s*$/,'').replace(/^[-:,•\s]+/,'').replace(/\s+/g,' ').trim();
+const name=s=>s.replace(/\./g,' ').replace(/\s+מ?פרק(?:ים)?\s*$/,'').replace(/[-:,]+\s*$/,'').replace(/^[-:,•\s]+/,'').replace(/\s+/g,' ').trim();
 const read=l=>{
  l=l.replace(/\s*\(?כולל\)?\s*$/,'').replace(/[.,\s]+$/,'');
  let m=l.match(/^(.+?)(?:\s*[-:]\s*(?:ב?יום )?|\s+ב?יום )(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)$/);
  if(m){const n=name(m[1]);return n&&{n,a:DAYS[m[2]][0],b:DAYS[m[2]][1],d:m[2]==='שבת'?'יום שבת':'יום '+m[2]}}
- m=l.match(new RegExp(`^(.+?)[\\s\\-:]+(?:מ?פרקים?\\s+)?מ?${N}\\s*(עד|-|\\s)\\s*(?:פרק\\s+)?${N}$`));
+ m=l.match(new RegExp(`^(.+?)[\\s\\-:]+(?:מ?פרק(?:ים)?\\s+)?מ?${N}\\s*(עד|-|\\s)\\s*(?:פרק\\s+)?${N}$`));
  if(m){const a=num(m[2]),b=num(m[4]),n=name(m[1]);
   const sure=/["'\d]/.test(m[2])&&/["'\d]/.test(m[4]);
-  if(n&&a&&b&&(m[3]!==' '||sure)&&!/^(מ?פרקים?)$/.test(n))return a<=b?{n,a,b}:{bad:'הטווח הפוך'}}
+  if(n&&a&&b&&(m[3]!==' '||sure)&&!/^(מ?פרק(?:ים)?)$/.test(n))return a<=b?{n,a,b}:{bad:'הטווח הפוך'}}
  m=l.match(new RegExp(`^(.+?)[\\s\\-:]+(מ?פרק\\s+)?${N}$`));
  if(m){const a=num(m[3]),n=name(m[1]);if(n&&a&&(m[2]||/["'\d]/.test(m[3])))return{n,a,b:a}}
  return null};
